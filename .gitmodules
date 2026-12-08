@@ -1,0 +1,3 @@
+[submodule "upstream/fluffychat"]
+	path = upstream/fluffychat
+	url = https://github.com/krille-chan/fluffychat.git
