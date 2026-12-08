@@ -1,8 +1,8 @@
-name: Flutter CI
+name: FluffyChat upstream validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/fluffychat-upstream]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,18 +11,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.ref }}
+  group: fluffychat-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test-and-build:
-    name: Analyze, test and build Android APK
+  validate-android:
+    name: Analyze, test and build upstream Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Matrix-Lab with pinned FluffyChat source
         uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 1
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -33,42 +36,45 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.50.2'
           cache: true
+          cache-key: fluffychat-3.50.2
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Show toolchain versions
+        working-directory: upstream/fluffychat
         run: |
           flutter --version
           dart --version
+          rustc --version
           java -version
 
-      # The Android platform folder is generated in the runner for this
-      # first baseline. We will commit native Android configuration when
-      # the app needs project-specific Android settings.
-      - name: Generate Android platform scaffold
-        run: |
-          flutter create --platforms=android --project-name matrix_lab --org com.breno2840 /tmp/matrix_lab_android
-          cp -R /tmp/matrix_lab_android/android ./android
-
       - name: Resolve dependencies
+        working-directory: upstream/fluffychat
         run: flutter pub get
 
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyze Dart code
+        working-directory: upstream/fluffychat
+        run: flutter analyze
 
-      - name: Analyze
-        run: flutter analyze --fatal-infos
+      - name: Run Flutter tests
+        working-directory: upstream/fluffychat
+        run: flutter test
 
-      - name: Run tests
-        run: flutter test --reporter expanded
+      - name: Configure Android messaging dependencies
+        working-directory: upstream/fluffychat
+        run: ./scripts/add-firebase-messaging.sh
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build Android debug APK
+        working-directory: upstream/fluffychat
+        run: flutter build apk --debug --target-platform android-arm64
 
-      - name: Upload release APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: matrix-lab-android-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: fluffychat-upstream-debug-arm64
+          path: upstream/fluffychat/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
