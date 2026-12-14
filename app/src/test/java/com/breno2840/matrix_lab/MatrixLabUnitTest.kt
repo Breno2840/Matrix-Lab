@@ -6,6 +6,6 @@ import org.junit.Test
 class MatrixLabUnitTest {
     @Test
     fun applicationIdRemainsStable() {
-        assertEquals("com.breno2840.matrix_lab", "com.breno2840.matrix_lab")
+        assertEquals("com.breno2840.matrix_lab", BuildConfig.APPLICATION_ID)
     }
 }
