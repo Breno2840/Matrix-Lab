@@ -71,6 +71,11 @@ private fun MatrixLabTheme(content: @Composable () -> Unit) {
 
 @Composable
 private fun MatrixLabHome() {
+    val sdkStatus = when (val state = MatrixSdkRuntime.state) {
+        MatrixSdkInitialization.Ready -> "Inicializado com sucesso"
+        is MatrixSdkInitialization.Failed -> "Falha ao inicializar (${state.reason})"
+    }
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
@@ -142,8 +147,8 @@ private fun MatrixLabHome() {
                     )
                     StatusLine(label = "Plataforma", value = "Android nativo · Kotlin")
                     StatusLine(label = "Interface", value = "Jetpack Compose")
-                    StatusLine(label = "SDK Matrix", value = "Adicionado · integração pendente")
-                    StatusLine(label = "E2EE", value = "Ainda não validada")
+                    StatusLine(label = "SDK Matrix", value = sdkStatus)
+                    StatusLine(label = "E2EE", value = "Ainda não configurada")
                 }
             }
 
@@ -165,7 +170,7 @@ private fun MatrixLabHome() {
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     Text(
-                        text = "Inicializar o cliente Matrix, validar a restauração de sessão e confirmar o fluxo de criptografia com testes independentes.",
+                        text = "Validar a criação do cliente Matrix, o armazenamento local e o fluxo de login antes de habilitar sincronização e mensagens.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
