@@ -1,10 +1,6 @@
 name: Android CI
 
 on:
-  push:
-    branches: [main, feature/kotlin-native-foundation]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
