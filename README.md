@@ -1,27 +1,32 @@
 # Matrix-Lab
 
-Laboratório Flutter independente para estudar e experimentar o protocolo Matrix, criptografia E2EE, mensagens e chamadas de voz e vídeo.
+Cliente Android independente para estudar e experimentar o protocolo Matrix, com foco em mensagens, sincronização e criptografia ponta a ponta (E2EE).
 
-## Desenvolvimento pelo GitHub
+O projeto está migrando de Flutter para **Kotlin nativo + Jetpack Compose**. A integração Matrix será feita pelo **Matrix Rust SDK**, distribuído para Android pelo projeto oficial de componentes Kotlin.
 
-O projeto usa GitHub Actions para executar:
+## Tecnologias
 
-- Formatação e análise estática do Dart.
-- Testes automatizados do Flutter.
-- Compilação de APK Android em modo release.
-- Publicação do APK como artefato de cada execução bem-sucedida.
+- Kotlin e Android nativo.
+- Jetpack Compose e Material 3.
+- Matrix Rust SDK por meio de `org.matrix.rustcomponents:sdk-android`.
+- Android mínimo: API 24 (Android 7.0).
+- GitHub Actions para testes e compilação do APK.
 
-Acesse **Actions** no GitHub para acompanhar os testes e baixar o APK em **Artifacts**.
+## Segurança
+
+O aplicativo não implementa primitivas criptográficas próprias. O Matrix Rust SDK será responsável pelos mecanismos Matrix de criptografia e gerenciamento de chaves. A integração ainda precisa ser configurada e validada: **a tela inicial atual não realiza login, não sincroniza salas e não oferece E2EE funcional**.
+
+Nenhuma versão será considerada segura apenas por exibir um indicador de cadeado. A validação incluirá testes de interoperabilidade com outros clientes Matrix, testes de dispositivos e revisão do armazenamento de sessão e chaves.
 
 ## Estado atual
 
-O repositório contém apenas a fundação Flutter e o pipeline inicial. A integração com o SDK Matrix será adicionada depois que a compilação e os testes básicos estiverem validados.
+A branch `feature/kotlin-native-foundation` contém a primeira fundação Android nativa e adiciona a dependência do SDK Matrix. O próximo passo é inicializar o cliente e validar a API real do SDK antes de implementar login e persistência de sessão.
 
-## Referência técnica
-
-O FluffyChat é usado como referência de arquitetura e integração. O Matrix-Lab mantém implementação e interface próprias. Consulte [a análise técnica](docs/FLUFFYCHAT_ANALYSIS.md) e [o roadmap](docs/ROADMAP.md).
+Consulte:
+- [Arquitetura e decisões técnicas](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Análise técnica histórica do FluffyChat](docs/FLUFFYCHAT_ANALYSIS.md)
 
 ## Identificador Android
 
 `com.breno2840.matrix_lab`
-
